@@ -156,7 +156,13 @@ useSeoMeta({ title: 'Our Services | The Michel Notary Group', description: 'Prof
     </div>
   </section>
   <section class="mng-container mng-catalog" aria-labelledby="catalog-title">
-    <div class="mng-heading"><h2 id="catalog-title">Our Notary Services</h2><p class="mng-subtitle">Professional. Convenient. We Come to You.</p><p>Explore our services below to learn more about what each service includes, common documents, and how we can help.<br />If you don't see what you need, contact us — we're happy to assist.</p></div>
+    <div class="mng-heading"><h2 id="catalog-title">Our Notary Services</h2><p class="mng-subtitle">Professional. Convenient. We Come to You.</p><p>Explore our services below to learn more about what each service includes, common documents, and how we can help.<br />If you don't see what you need, contact us — we're happy to assist.</p>
+    <p class="notarial-fee-notice">
+  <strong>$2 Georgia Notarial Fee</strong> per notarial act,
+  <strong>plus mobile service fees.</strong>
+</p>
+    </div>
+
     <div class="mng-grid">
       <article v-for="service in services" :id="service.id" :key="service.id" class="mng-card" :aria-labelledby="`${service.id}-title`">
         <img class="mng-card-image" :src="service.image" width="1536" height="1024" alt="" loading="lazy" decoding="async" />
@@ -244,4 +250,31 @@ useSeoMeta({ title: 'Our Services | The Michel Notary Group', description: 'Prof
 @media(min-width:1200px){.mng-card-image{height:125px}.mng-card-body{padding:16px}.mng-services h3{font-size:1rem}.mng-description,.mng-card ul{font-size:.84rem}.mng-list-label{font-size:.8rem}.mng-card-heading{min-height:57px}.mng-button,.mng-details summary{font-size:.72rem}.mng-hero-content{min-height:270px}.mng-info p{font-size:.8rem}.mng-info{padding:18px}.mng-heading>p:last-child{font-size:.85rem}.mng-heading{margin-bottom:20px}.mng-catalog{padding-top:20px}}
 @media(max-width:950px){.mng-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.mng-card-image{height:145px}.mng-description,.mng-card ul{font-size:.88rem}.mng-list-label{font-size:.85rem}.mng-services h3{font-size:1rem}.mng-card-body{padding:16px}.mng-button,.mng-details summary{font-size:.75rem}.mng-info-grid{gap:15px}.mng-info{padding:16px;gap:10px}.mng-info h2{font-size:1.1rem}.mng-info p{font-size:.8rem}.mng-final-content{padding-left:20%;grid-template-columns:1fr}.mng-benefits{justify-content:flex-start;flex-wrap:wrap;gap:12px}.mng-appointment{width:fit-content}.mng-motto{margin-right:10%!important}}
 @media(max-width:560px){.mng-container{width:calc(100% - 30px)}.mng-hero-content{padding:29px 7px;min-height:250px}.mng-hero-copy{max-width:330px;width:100%}.mng-hero-copy>p:last-child{font-size:.88rem}.mng-motto{display:none}.mng-hero-shade{background:linear-gradient(90deg,#05101aec,#081321aa)}.mng-hero-image{object-position:65% center}.mng-services h1{font-size:2.7rem}.mng-heading h2{font-size:1.6rem;gap:8px}.mng-heading h2::before,.mng-heading h2::after{width:20px}.mng-heading>p:last-child{font-size:.8rem}.mng-subtitle{font-size:.77rem}.mng-catalog{padding-top:19px}.mng-grid,.mng-info-grid{grid-template-columns:1fr}.mng-card-image{height:150px}.mng-card-heading{min-height:42px}.mng-description{min-height:0}.mng-card ul{margin-bottom:17px}.mng-actions{justify-content:flex-start;gap:12px}.mng-details[open]+.mng-book{right:0}.mng-info{padding:18px 13px}.mng-final-image{width:20%;opacity:.5}.mng-final-content{padding:26px 5px 23px 15%;gap:15px}.mng-final h2{font-size:1.4rem}.mng-benefits{gap:9px}.mng-benefits b{font-size:.6rem}.mng-benefits span{gap:4px}}
+.notarial-fee-notice {
+  box-sizing: border-box;
+  max-width: 770px;
+  margin: 21px auto 27px;
+  padding: 15px 22px;
+  border: 1px solid rgba(216, 176, 82, 0.44);
+  border-radius: 5px;
+  background: linear-gradient(110deg, #192344, #111936);
+  color: #edf0f7;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.notarial-fee-notice strong {
+  color: #f0ce7b;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .notarial-fee-notice {
+    padding: 14px;
+    font-size: 14px;
+  }
+}
+
 </style>

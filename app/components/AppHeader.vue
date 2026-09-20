@@ -13,14 +13,31 @@ const closeMenu = () => {
 </script>
 
 <template>
+  <div class="legal-banner">
+    <p>
+      I AM NOT AN ATTORNEY LICENSED TO PRACTICE LAW IN THE STATE OF GEORGIA, AND I MAY NOT GIVE LEGAL ADVICE OR ACCEPT FEES FOR LEGAL ADVICE.
+    </p>
+  </div>
   <header class="header">
     <!-- Georgia Certified -->
-    <div class="certified">
-      <img
-      src="../assets/images/peach.png"
-        alt="Georgia Certified Notary Public"
-        class="certified-bg">
-    </div>
+    <div class="georgia-commissioned">
+  <div class="commissioned-label">
+    <span class="peach" aria-hidden="true">🍑</span>
+    <span>Georgia Commissioned</span>
+  </div>
+
+  <div class="notary-names">
+    <NuxtLink to="/jonthuem" @click="closeMenu">
+      Jonthue Michel
+    </NuxtLink>
+
+    <span aria-hidden="true">·</span>
+
+    <NuxtLink to="/byrnam" @click="closeMenu">
+      Byrna Michel
+    </NuxtLink>
+  </div>
+</div>
 
     <!-- Main Header -->
     <div class="header-main">
@@ -407,15 +424,208 @@ const closeMenu = () => {
 
 @media (min-width: 769px) {
 
-  .logo {
-    position: relative;
-    z-index: 20;
-    transform: translateY(3px);
-  }
+  
 
   .logo img {
     width: 230px;
     height: auto;
   }
+}
+
+.legal-banner {
+  container-type: inline-size;
+  overflow-x: auto;
+  padding: 9px 12px;
+  background: linear-gradient(
+    100deg,
+    #780d18 0%,
+    #bd1824 45%,
+    #e12b32 72%,
+    #990f20 100%
+  );
+  color: #fff;
+  text-align: center;
+  background-size: 300% 100%;
+  animation: red-gradient 10s ease-in-out infinite alternate;
+}
+
+.legal-banner p {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  white-space: nowrap;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(11px, 1.05cqw, 14px);
+  font-weight: 800;
+  line-height: 1.65;
+  text-shadow:
+    0 1px 2px rgba(35, 0, 5, 0.85),
+    0 2px 5px rgba(35, 0, 5, 0.45);
+}
+
+@media (max-width: 640px) {
+  .legal-banner {
+    padding: 13px 12px;
+  }
+
+  .legal-banner p {
+    font-size: 11px;
+    line-height: 1.75;
+  }
+}
+@keyframes red-gradient {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+.legal-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.georgia-commissioned {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #f4bd42;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.georgia-commissioned .peach {
+  font-size: 27px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+/* Peach and text centered within the desktop navbar */
+.georgia-commissioned {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+
+  color: #f4bd42;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.georgia-commissioned .peach {
+  font-size: 27px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Give it a centered row on smaller screens to avoid overlap */
+@media (max-width: 1200px) {
+  .georgia-commissioned {
+    position: static;
+    transform: none;
+    width: 100%;
+    padding: 12px 16px 4px;
+    box-sizing: border-box;
+  }
+}
+
+/* Keep the mobile menu below the entire header */
+@media (max-width: 768px) {
+  .mobile-nav {
+    top: 100%;
+  }
+}
+.header-main {
+  align-items: center;
+}
+
+.header-main .logo {
+  position: static;
+  transform: none;
+  display: flex;
+  align-items: center;
+  align-self: center;
+}
+
+.header-main .logo {
+  transform: translateY(-6px);
+}
+.notary-names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.notary-names a {
+  color: #f5f0e4;
+  
+  text-decoration-color: #dfbd7570;
+
+}
+
+.notary-names a:hover {
+  color: #f4bd42;
+}
+
+.notary-names a:focus-visible {
+  outline: 2px solid #f4bd42;
+  outline-offset: 4px;
+}
+
+.notary-names > span {
+  color: #dfbd75;
+}
+.georgia-commissioned {
+  flex-direction: column;
+  gap: 0;
+}
+
+.commissioned-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.notary-names a,
+.notary-names a:hover,
+.notary-names a:active,
+.notary-names a:visited,
+.notary-names a.router-link-active {
+  color: #ffffff;
+  text-decoration: none;
+  text-shadow: none;
+}
+.notary-names a:hover {
+  color: #f4bd42;
+  text-decoration: none;
+  text-shadow: none;
 }
 </style>
