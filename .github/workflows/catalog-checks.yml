@@ -1,0 +1,25 @@
+name: Catalog checks
+on:
+  push:
+    branches: [feature/cloudflare-content-management]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [production, staging]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+        env:
+          BUILD_TARGET: ${{ matrix.target }}
