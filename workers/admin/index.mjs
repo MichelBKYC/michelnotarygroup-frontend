@@ -1,3 +1,4 @@
+import {releaseRequest} from './release.mjs';
 import {editor,script,css} from './editor.mjs';
 import {verifyAccess} from '../access.mjs';
 import {validateCatalog} from '../../shared/catalog.mjs';
@@ -8,6 +9,7 @@ export default {async fetch(request,env){
  if(env.APP_ENV!=='admin'||new URL(request.url).hostname!=='admin.michelnotary.com') return json({error:'Unavailable'},403);
  let actor;try{actor=await verifyAccess(request,env)}catch{return json({error:'Unauthorized'},401)}
  const url=new URL(request.url);
+ if(url.pathname.startsWith('/api/release/'))return releaseRequest(request,env,actor);
  if(request.method==='GET'&&url.pathname==='/')return new Response(editor,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
  if(request.method==='GET'&&url.pathname==='/editor.js')return new Response(script,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}});
  if(request.method==='GET'&&url.pathname==='/editor.css')return new Response(css,{headers:{...headers,'Content-Type':'text/css; charset=utf-8'}});
