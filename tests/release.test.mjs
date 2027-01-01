@@ -28,11 +28,13 @@ test('stage, publish gate, publish, conflict, history and rollback',async()=>{
  assert.equal((await releaseRequest(req('stage',{sourceEtag:next.etag,checksum:hash2,targetEtag:st.etag}),env,actor)).status,200);
  const st2=await env.CATALOG_STAGING.get('published.json');
  const second=await (await releaseRequest(req('publish',{sourceEtag:st2.etag,checksum:hash2,targetEtag:first.etag}),env,actor)).json();assert.ok(second.revision);
- const history=await (await releaseRequest(req('history'),env,actor)).json();assert.equal(history.history.length,2);
+ const history=await (await releaseRequest(req('history'),env,actor)).json();assert.equal(history.history.length,3);assert.equal(history.history[2].operation,'baseline');
  const orphan=crypto.randomUUID();
  const orphanObj=await env.CATALOG_PRODUCTION.put('releases/'+orphan+'.json',JSON.stringify(catalog));
  assert.equal((await releaseRequest(req('rollback',{revision:orphan,sourceEtag:orphanObj.etag,checksum:hash,targetEtag:second.etag}),env,actor)).status,409);
  assert.equal((await env.CATALOG_PRODUCTION.get('published.json')).etag,second.etag);
- const old=history.history[1];assert.equal((await releaseRequest(req('rollback',{revision:old.revision,sourceEtag:old.etag,checksum:old.checksum,targetEtag:second.etag}),env,actor)).status,200);
+ const old=history.history[2];assert.equal((await releaseRequest(req('rollback',{revision:old.revision,sourceEtag:old.etag,checksum:old.checksum,targetEtag:second.etag}),env,actor)).status,200);
  assert.deepEqual(await (await env.CATALOG_PRODUCTION.get('published.json')).json(),catalog);
 });
+
+test('first publication of changed catalog can restore original baseline',async()=>{const env={CATALOG_ADMIN:new Bucket(),CATALOG_STAGING:new Bucket(),CATALOG_PRODUCTION:new Bucket(),ENABLE_PUBLISH:'true'};const changed=structuredClone(catalog);changed.services[0].priceCents+=200;const st=await env.CATALOG_STAGING.put('published.json',JSON.stringify(changed));const response=await releaseRequest(req('publish',{sourceEtag:st.etag,checksum:await checksum(changed),targetEtag:null}),env,actor);assert.equal(response.status,200);const published=await response.json();const history=await (await releaseRequest(req('history'),env,actor)).json();assert.equal(history.history.length,2);const old=history.history[1];assert.equal(old.operation,'baseline');assert.equal((await releaseRequest(req('rollback',{revision:old.revision,sourceEtag:old.etag,checksum:old.checksum,targetEtag:published.etag}),env,actor)).status,200);assert.deepEqual(await (await env.CATALOG_PRODUCTION.get('published.json')).json(),catalog);});

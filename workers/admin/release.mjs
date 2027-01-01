@@ -1,3 +1,4 @@
+import initial from '../../content/initial-catalog.json' with {type:'json'};
 import {validateCatalog} from '../../shared/catalog.mjs';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const condition=etag=>etag===null?{etagDoesNotMatch:'*'}:{etagMatches:etag};
@@ -37,7 +38,16 @@ export async function releaseRequest(request,env,actor){
  }
  if(cursor!==body.revision)return reply({error:'Revision is not a committed release'},409);
  }
- const id=crypto.randomUUID(),metadata={revision:id,checksum,actor:actor.sub,createdAt:new Date().toISOString(),operation:stage?'stage':publish?'publish':'rollback',parent:previous.revision??'',sourceRevision:source.customMetadata?.revision??''};
+ let parent=previous.revision??'';
+ if(publish&&previous.etag===null){
+ const baseline=validateCatalog(initial),revision=crypto.randomUUID();
+ const metadata={revision,checksum:await digest(baseline),actor:actor.sub,createdAt:new Date().toISOString(),operation:'baseline',parent:'',sourceRevision:''};
+ const snapshot=await target.put('releases/'+revision+'.json',JSON.stringify(baseline),{onlyIf:{etagDoesNotMatch:'*'},customMetadata:metadata});
+ if(!snapshot)throw Error('Baseline snapshot collision');
+ parent=revision;
+ }
+ if(publish&&previous.etag!==null&&!parent)throw Error('Missing production history');
+ const id=crypto.randomUUID(),metadata={revision:id,checksum,actor:actor.sub,createdAt:new Date().toISOString(),operation:stage?'stage':publish?'publish':'rollback',parent,sourceRevision:source.customMetadata?.revision??''};
  const snapshot=await target.put('releases/'+id+'.json',JSON.stringify(catalog),{onlyIf:{etagDoesNotMatch:'*'},customMetadata:metadata});
  if(!snapshot)throw Error('Snapshot collision');
  const saved=await target.put('published.json',JSON.stringify(catalog),{onlyIf:condition(previous.etag),customMetadata:metadata});
