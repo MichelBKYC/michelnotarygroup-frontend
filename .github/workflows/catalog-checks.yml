@@ -21,6 +21,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test tests/*.test.mjs
+      - name: Browser interaction verification
+        if: matrix.target == 'staging'
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          node tests/editor-browser.mjs
       - name: Dependency audit (diagnostic)
         if: always()
         run: |
