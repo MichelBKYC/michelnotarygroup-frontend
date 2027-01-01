@@ -5,7 +5,7 @@ export default defineNuxtConfig({
     cloudflare: { deployConfig: true, wrangler: staging ? {
       name: 'michelnotary-staging', workers_dev: false, preview_urls: false, keep_vars: true,
       r2_buckets: [{binding:'CATALOG_STAGING',bucket_name:'michelnotary-staging'}]
-    } : {name:'michelnotarygroup-frontend',keep_vars:true} }
+    } : {name:'michelnotarygroup-frontend',keep_vars:true,r2_buckets:[{binding:'CATALOG_PRODUCTION',bucket_name:'michelnotary-production'}]} }
   },
   ssr: false,
 
