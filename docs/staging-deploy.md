@@ -1,0 +1,4 @@
+# Staging deployment (manual, after tests)
+From feature branch: npm ci; node --test tests/*.test.mjs; BUILD_TARGET=staging npm run build.
+Inspect generated .output/server/wrangler.json (or generated Wrangler config path printed by Nitro). Confirm name michelnotary-staging, only CATALOG_STAGING, keep_vars, no SMTP, no alternate URLs. Do not deploy if any check fails. Deploy using npx wrangler deploy --config <verified-generated-config>. Confirm existing custom domain and Access policy remain attached. Test static assets as well as server routes: Cloudflare Access must protect both because asset requests may bypass Nitro middleware.
+Production requires APP_ENV=production and CATALOG_PRODUCTION binding before any approved deployment; do not change live configuration now. Verify generated production config preserves existing routing and SMTP. Publishing remains disabled.
