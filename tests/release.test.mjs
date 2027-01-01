@@ -29,6 +29,10 @@ test('stage, publish gate, publish, conflict, history and rollback',async()=>{
  const st2=await env.CATALOG_STAGING.get('published.json');
  const second=await (await releaseRequest(req('publish',{sourceEtag:st2.etag,checksum:hash2,targetEtag:first.etag}),env,actor)).json();assert.ok(second.revision);
  const history=await (await releaseRequest(req('history'),env,actor)).json();assert.equal(history.history.length,2);
+ const orphan=crypto.randomUUID();
+ const orphanObj=await env.CATALOG_PRODUCTION.put('releases/'+orphan+'.json',JSON.stringify(catalog));
+ assert.equal((await releaseRequest(req('rollback',{revision:orphan,sourceEtag:orphanObj.etag,checksum:hash,targetEtag:second.etag}),env,actor)).status,409);
+ assert.equal((await env.CATALOG_PRODUCTION.get('published.json')).etag,second.etag);
  const old=history.history[1];assert.equal((await releaseRequest(req('rollback',{revision:old.revision,sourceEtag:old.etag,checksum:old.checksum,targetEtag:second.etag}),env,actor)).status,200);
  assert.deepEqual(await (await env.CATALOG_PRODUCTION.get('published.json')).json(),catalog);
 });

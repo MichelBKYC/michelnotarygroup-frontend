@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyAccess} from '../workers/access.mjs';
+test('Access JWT cryptographic verification and fail-closed cases',async t=>{
+ const env={ACCESS_TEAM_DOMAIN:'https://test.cloudflareaccess.com',ACCESS_AUD:'admin-audience'};
+ const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+ const jwk={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'test-key'};
+ t.mock.method(globalThis,'fetch',async url=>{assert.equal(url,env.ACCESS_TEAM_DOMAIN+'/cdn-cgi/access/certs');return Response.json({keys:[jwk]})});
+ const now=Math.floor(Date.now()/1000),claims={iss:env.ACCESS_TEAM_DOMAIN,aud:[env.ACCESS_AUD],exp:now+300,nbf:now-1,email:'test@example.com',sub:'test-user'};
+ const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+ const token=async (c=claims,h={alg:'RS256',kid:'test-key'})=>{const p=enc(h)+'.'+enc(c);return p+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(p))).toString('base64url')};
+ const req=v=>new Request('https://admin.michelnotary.com/',{headers:v?{'Cf-Access-Jwt-Assertion':v}:{}});
+ const good=await token();
+ assert.deepEqual(await verifyAccess(req(good),env),{email:claims.email,sub:claims.sub});
+ await assert.rejects(verifyAccess(req(),env));
+ await assert.rejects(verifyAccess(req(good),{...env,ACCESS_AUD:'staging-audience'}));
+ await assert.rejects(verifyAccess(req(good),{}));
+ for(const c of [{...claims,exp:now-1},{...claims,nbf:now+300},{...claims,iss:'https://other.cloudflareaccess.com'},{...claims,email:''},{...claims,sub:''}]) await assert.rejects(verifyAccess(req(await token(c)),env));
+ for(const h of [{alg:'none',kid:'test-key'},{alg:'RS256',kid:'unknown'}]) await assert.rejects(verifyAccess(req(await token(claims,h)),env));
+ const [a,p,s]=good.split('.');
+ await assert.rejects(verifyAccess(req(a+'.'+enc({...claims,sub:'tampered'})+'.'+s),env));
+ t.mock.method(globalThis,'fetch',async()=>new Response('',{status:503}));
+ await assert.rejects(verifyAccess(req(good),env));
+});
