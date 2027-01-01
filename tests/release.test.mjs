@@ -6,7 +6,7 @@ const catalog=JSON.parse(await readFile(new URL('../content/initial-catalog.json
 class Bucket{
  data=new Map();n=0;
  async get(k){const o=this.data.get(k);return o?{...o,json:async()=>JSON.parse(o.value)}:null}
- async put(k,value,options={}){const old=this.data.get(k),c=options.onlyIf;if(c?.etagDoesNotMatch==='*'&&old)return null;if(c?.etagMatches&&old?.etag!==c.etag)return null;const o={value,etag:String(++this.n),customMetadata:options.customMetadata||{}};this.data.set(k,o);return o}
+ async put(k,value,options={}){const old=this.data.get(k),c=options.onlyIf;if(c?.etagDoesNotMatch==='*'&&old)return null;if(c?.etagMatches&&old?.etag!==c.etagMatches)return null;const o={value,etag:String(++this.n),customMetadata:options.customMetadata||{}};this.data.set(k,o);return o}
 }
 const checksum=async c=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(c)))).toString('hex');
 const actor={sub:'test-actor'};

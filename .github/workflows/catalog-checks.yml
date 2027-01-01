@@ -10,6 +10,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         target: [production, staging]
     steps:
@@ -20,6 +21,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test tests/*.test.mjs
+      - name: Dependency audit (diagnostic)
+        if: always()
+        run: npm audit --omit=dev --json > audit-production.json; cat audit-production.json
       - run: npm run build
         env:
           BUILD_TARGET: ${{ matrix.target }}
