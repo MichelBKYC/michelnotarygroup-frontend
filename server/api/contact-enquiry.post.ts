@@ -7,6 +7,14 @@ const allowedServices = new Set([
 ])
 
 export default defineEventHandler(async (event) => {
+  // Only canonical production hosts may send real customer email.
+  // Do not trust X-Forwarded-Host or client-supplied environment values.
+  const hostname = getRequestURL(event, { xForwardedHost: false }).hostname
+  const cloudflare = event.context.cloudflare?.env
+  if (!['michelnotary.com', 'www.michelnotary.com'].includes(hostname) ||
+      (cloudflare?.APP_ENV && cloudflare.APP_ENV !== 'production')) {
+    throw createError({ statusCode: 403, statusMessage: 'Enquiries are disabled outside production.' })
+  }
   const body = await readBody(event)
   const invalid = () => createError({ statusCode: 400, statusMessage: 'Please check your enquiry details.' })
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw invalid()
