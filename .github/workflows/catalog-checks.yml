@@ -1,7 +1,7 @@
 name: Catalog checks
 on:
   push:
-    branches: [feature/cloudflare-content-management]
+    branches: [feature/cloudflare-content-management, feature/admin-status-review]
   pull_request:
     branches: [main]
 permissions:

@@ -12,7 +12,10 @@ export async function releaseRequest(request,env,actor){
  while(id&&history.length<100&&!seen.has(id)){seen.add(id);const obj=await env.CATALOG_PRODUCTION.get('releases/'+id+'.json');if(!obj)throw Error('Missing history');const m=obj.customMetadata;history.push({revision:id,etag:obj.etag,checksum:await digest(validateCatalog(await obj.json())),createdAt:m.createdAt,operation:m.operation,actor:m.actor});id=m.parent}
  return reply({history,truncated:!!id});
  }
- if(request.method==='GET'&&path==='/api/release/status')return reply({staging:await current(env.CATALOG_STAGING),production:await current(env.CATALOG_PRODUCTION),publishingEnabled:env.ENABLE_PUBLISH==='true'});
+ if(request.method==='GET'&&path==='/api/release/status'){
+ const describe=async(bucket,fallback)=>{const o=await bucket.get('published.json');const catalog=o?validateCatalog(await o.json()):fallback;return {etag:o?.etag??null,checksum:catalog?await digest(catalog):null,revision:o?.customMetadata?.revision??null,createdAt:o?.customMetadata?.createdAt??null,catalog}};
+ return reply({staging:await describe(env.CATALOG_STAGING,null),production:await describe(env.CATALOG_PRODUCTION,validateCatalog(initial)),publishingEnabled:env.ENABLE_PUBLISH==='true'});
+ }
  if(request.method!=='POST'||request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Content-Type')!=='application/json')return reply({error:'Forbidden'},403);
  const reader=request.body?.getReader();if(!reader)return reply({error:'Missing body'},400);
  let raw='',size=0;const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8192){await reader.cancel();return reply({error:'Too large'},413)}raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode();
