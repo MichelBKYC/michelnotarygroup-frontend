@@ -1,0 +1,38 @@
+name: Dependency remediation trial
+on:
+  push:
+    branches: [feature/cloudflare-content-management]
+    paths: ['.github/workflows/dependency-remediation.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Compatible fixes only
+        run: |
+          code=0
+          npm audit fix --ignore-scripts || code=$?
+          echo "Audit fix exit: $code"
+          git diff --stat
+          npm audit --omit=dev --json > audit-after.json || true
+          cat audit-after.json
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+      - run: npm run build
+        env:
+          BUILD_TARGET: staging
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-remediation-candidate
+          path: |
+            package.json
+            package-lock.json
+            audit-after.json
