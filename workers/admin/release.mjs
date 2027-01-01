@@ -6,6 +6,11 @@ async function current(bucket){const o=await bucket.get('published.json');return
 export async function releaseRequest(request,env,actor){
  const path=new URL(request.url).pathname;
  try{
+ if(request.method==='GET'&&path==='/api/release/history'){
+ const history=[];let id=(await current(env.CATALOG_PRODUCTION)).revision;const seen=new Set();
+ while(id&&history.length<100&&!seen.has(id)){seen.add(id);const obj=await env.CATALOG_PRODUCTION.get('releases/'+id+'.json');if(!obj)throw Error('Missing history');const m=obj.customMetadata;history.push({revision:id,etag:obj.etag,checksum:await digest(validateCatalog(await obj.json())),createdAt:m.createdAt,operation:m.operation,actor:m.actor});id=m.parent}
+ return reply({history,truncated:!!id});
+ }
  if(request.method==='GET'&&path==='/api/release/status')return reply({staging:await current(env.CATALOG_STAGING),production:await current(env.CATALOG_PRODUCTION),publishingEnabled:env.ENABLE_PUBLISH==='true'});
  if(request.method!=='POST'||request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Content-Type')!=='application/json')return reply({error:'Forbidden'},403);
  const reader=request.body?.getReader();if(!reader)return reply({error:'Missing body'},400);

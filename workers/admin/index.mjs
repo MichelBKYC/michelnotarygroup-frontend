@@ -15,7 +15,8 @@ export default {async fetch(request,env){
  if(request.method==='GET'&&url.pathname==='/editor.css')return new Response(css,{headers:{...headers,'Content-Type':'text/css; charset=utf-8'}});
  if(request.method==='GET'&&url.pathname==='/api/draft'){
  const obj=await env.CATALOG_ADMIN.get('draft.json');
- return json({catalog:obj?validateCatalog(await obj.json()):validateCatalog(initial),etag:obj?.etag??null});
+ const catalog=obj?validateCatalog(await obj.json()):validateCatalog(initial);
+ return json({catalog,etag:obj?.etag??null,checksum:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(catalog))))).map(b=>b.toString(16).padStart(2,'0')).join('')});
  }
  if(request.method==='PUT'&&url.pathname==='/api/draft'){
  if(request.headers.get('Origin')!==url.origin||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Forbidden'},403);
