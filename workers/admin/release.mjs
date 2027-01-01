@@ -26,6 +26,17 @@ export async function releaseRequest(request,env,actor){
  const target=stage?env.CATALOG_STAGING:env.CATALOG_PRODUCTION;
  const previous=await current(target);
  if(previous.etag!==body.targetEtag)return reply({error:'Target changed'},409);
+ if(rollback){
+ let cursor=previous.revision;const seen=new Set();
+ while(cursor&&cursor!==body.revision){
+ if(seen.has(cursor)||seen.size>=10000)throw Error('Invalid history');
+ seen.add(cursor);
+ const ancestor=await target.get('releases/'+cursor+'.json');
+ if(!ancestor)throw Error('Missing history');
+ cursor=ancestor.customMetadata?.parent;
+ }
+ if(cursor!==body.revision)return reply({error:'Revision is not a committed release'},409);
+ }
  const id=crypto.randomUUID(),metadata={revision:id,checksum,actor:actor.sub,createdAt:new Date().toISOString(),operation:stage?'stage':publish?'publish':'rollback',parent:previous.revision??'',sourceRevision:source.customMetadata?.revision??''};
  const snapshot=await target.put('releases/'+id+'.json',JSON.stringify(catalog),{onlyIf:{etagDoesNotMatch:'*'},customMetadata:metadata});
  if(!snapshot)throw Error('Snapshot collision');
