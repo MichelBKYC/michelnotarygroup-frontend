@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
       (cloudflare?.APP_ENV && cloudflare.APP_ENV !== 'production')) {
     throw createError({ statusCode: 403, statusMessage: 'Enquiries are disabled outside production.' })
   }
-  const allowedServices=new Set<string>([...(await readServiceCatalog(event)).map((s:{name:string})=>s.name),'Not sure / Other'])
+  const allowedServices=new Map<string,string>([...(await readServiceCatalog(event)).map((s:{id:string;name:string}):[string,string]=>[s.id,s.name]),['Not sure / Other','Not sure / Other']])
   const body = await readBody(event)
   const invalid = () => createError({ statusCode: 400, statusMessage: 'Please check your enquiry details.' })
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw invalid()
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
   if (!Array.isArray(body.services) || !body.services.length || body.services.length > allowedServices.size) throw invalid()
   // Legal advice is deliberately not accepted, including direct API submissions.
   if (body.services.some((service: unknown) => typeof service !== 'string' || !allowedServices.has(service))) throw invalid()
-  const services = [...new Set<string>(body.services)]
+  const services = [...new Set<string>(body.services)].map(id=>allowedServices.get(id)!)
   const config = useRuntimeConfig(event)
   const port = Number(config.enquirySmtpPort)
   if (!config.enquirySmtpHost || !config.enquirySmtpUser || !config.enquirySmtpPassword || !config.enquiryFrom || !config.enquiryTo || !Number.isInteger(port) || port < 1 || port > 65535) {
@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
   const date = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' }).format(now)
   const time = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(now)
   const singleLine = (value: string) => value.replace(/[\r\n\u0000-\u001f\u007f|]/g, ' ').replace(/\s+/g, ' ').trim()
-  const subject = [date, time, services.join(' + '), singleLine(name), singleLine(city)].filter(Boolean).join(' | ')
+  const subject = [date, time, services.map(singleLine).join(' + '), singleLine(name), singleLine(city)].filter(Boolean).join(' | ')
   const transporter = nodemailer.createTransport({
     host: String(config.enquirySmtpHost), port, secure: port === 465,
     requireTLS: port !== 465,

@@ -6,7 +6,8 @@ const dialog = ref<HTMLDialogElement | null>(null)
 const legalNotice = ref<HTMLElement | null>(null)
 const selected = ref<string[]>([])
 const {services:catalog}=useServiceCatalog()
-const services=computed(()=>[...catalog.value.map(s=>s.name),'Not sure / Other'])
+const services=computed(()=>[...catalog.value.map(s=>s.id),'Not sure / Other'])
+const serviceLabel=(id:string)=>catalog.value.find(s=>s.id===id)?.name??id
 const form = reactive({ name: '', email: '', phone: '', contactMethod: 'email', city: '', preferredDate: '', message: '', website: '' })
 const legalSelected = computed(() => selected.value.includes('Legal advice'))
 const sending = ref(false)
@@ -120,7 +121,7 @@ function finish() { dismiss(); sent.value = false }
             <div class="enquiry-checks">
               <label v-for="service in [...services, 'Legal advice']" :key="service">
                 <input v-model="selected" type="checkbox" :value="service" />
-                <span>{{ service }}</span>
+                <span>{{ serviceLabel(service) }}</span>
               </label>
             </div>
           </fieldset>

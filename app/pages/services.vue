@@ -51,7 +51,7 @@ useSeoMeta({ title: 'Our Services | The Michel Notary Group', description: 'Prof
 <button
     type="button"
     class="mng-button mng-book"
-    @click="openContact(service.name)"
+    @click="openContact(service.id)"
   >
     Contact Us
     <span class="mng-sr-only">: {{ service.name }}</span>
