@@ -1,0 +1,3 @@
+# Deployment gate — unfinished, do not deploy
+Admin and staging are separate Workers. Preserve dashboard Access variables (keep_vars); do not commit audience identifiers or credentials. Disable alternate worker and preview URLs. Verify actual domain routes and JWT authentication. Admin draft endpoint is a foundation only; no publishing endpoint is enabled. Draft revision objects may remain after a failed conditional write and are not evidence of a successful release.
+Remaining: editor UI, staging Worker and full Nuxt integration, contact validation, publication and rollback with concurrency and audit reconciliation, tests and explicit release approval. No production binding or deployment until approved.

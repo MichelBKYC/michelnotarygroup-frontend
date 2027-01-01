@@ -1,4 +1,12 @@
+const staging=process.env.BUILD_TARGET==='staging'
 export default defineNuxtConfig({
+  nitro: {
+    preset: 'cloudflare_module',
+    cloudflare: { deployConfig: true, wrangler: staging ? {
+      name: 'michelnotary-staging', workers_dev: false, preview_urls: false, keep_vars: true,
+      r2_buckets: [{binding:'CATALOG_STAGING',bucket_name:'michelnotary-staging'}]
+    } : {name:'michelnotarygroup-frontend',keep_vars:true,r2_buckets:[{binding:'CATALOG_PRODUCTION',bucket_name:'michelnotary-production'}]} }
+  },
   ssr: false,
 
   routeRules: {
@@ -21,7 +29,7 @@ export default defineNuxtConfig({
   ],
 
   site: {
-    url: 'https://michelnotary.com/',
+    url: staging ? 'https://staging.michelnotary.com/' : 'https://michelnotary.com/',
     name: 'The Michel Notary Group'
   },
 
@@ -30,8 +38,9 @@ export default defineNuxtConfig({
   },
 
   robots: {
+    disallow: staging ? ['/'] : [],
     sitemap: [
-      'https://michelnotary.com//sitemap.xml'
+      ...(staging ? [] : ['https://michelnotary.com/sitemap.xml'])
     ]
   },
 
@@ -65,7 +74,7 @@ export default defineNuxtConfig({
         },
         {
           name: 'robots',
-          content: 'index, follow, max-image-preview:large'
+          content: staging ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
         },
         {
           name: 'theme-color',

@@ -1,0 +1,47 @@
+name: Dependency remediation round two
+on:
+  push:
+    branches: [feature/cloudflare-content-management]
+    paths: ['.github/workflows/dependency-remediation.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Target remaining vulnerable transitive packages
+        run: |
+          npm view glob@15.0.14 engines
+          npm view minimatch@11.0.8 engines
+          npm view tar@8.2.1 engines
+          npm pkg set 'overrides.glob=^15.0.14' 'overrides.minimatch=^11.0.8' 'overrides.tar=^8.2.1'
+          npm install --package-lock-only --ignore-scripts
+      - name: Compatible fixes only
+        run: |
+          code=0
+          npm audit fix --ignore-scripts || code=$?
+          echo "Audit fix exit: $code"
+          git diff --stat
+          npm audit --omit=dev --json > audit-after.json || true
+          cat audit-after.json
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+      - run: npm run build
+        env:
+          BUILD_TARGET: staging
+      - name: Require clean security audit
+        run: npm audit --omit=dev --audit-level=low
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-remediation-candidate
+          path: |
+            package.json
+            package-lock.json
+            audit-after.json

@@ -1,0 +1,3 @@
+# Release API foundation
+GET /api/release/status returns staging and production pointers. POST /api/release/stage, /publish and /rollback require same-origin authenticated requests with sourceEtag, checksum (SHA-256 of validated JSON), and targetEtag (null for empty target). Rollback also requires revision. Production operations are disabled unless ENABLE_PUBLISH=true. Never enable before integration tests and approval.
+Each target has an atomic conditional published.json update and immutable release snapshots. Failed conditional writes can leave orphan snapshots; history must follow the committed parent chain, not list all objects as successful releases. Staging review UI and rollback selection are not implemented yet. No production deploy.
