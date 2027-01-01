@@ -1,10 +1,6 @@
 import nodemailer from 'nodemailer'
 
-const allowedServices = new Set([
-  'General Notarization', 'Powers of Attorney', 'Affidavits',
-  'Hospital & Nursing Facility Visits', 'Estate Document Notarization',
-  'Vehicle Documents', 'Consent Forms', 'Business Documents', 'Not sure / Other',
-])
+import {readServiceCatalog} from '../utils/serviceCatalog'
 
 export default defineEventHandler(async (event) => {
   // Only canonical production hosts may send real customer email.
@@ -15,6 +11,7 @@ export default defineEventHandler(async (event) => {
       (cloudflare?.APP_ENV && cloudflare.APP_ENV !== 'production')) {
     throw createError({ statusCode: 403, statusMessage: 'Enquiries are disabled outside production.' })
   }
+  const allowedServices=new Set<string>([...(await readServiceCatalog(event)).map((s:{name:string})=>s.name),'Not sure / Other'])
   const body = await readBody(event)
   const invalid = () => createError({ statusCode: 400, statusMessage: 'Please check your enquiry details.' })
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw invalid()

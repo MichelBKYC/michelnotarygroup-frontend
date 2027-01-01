@@ -13,136 +13,9 @@ const { open: openContact } = useContactEnquiry()
 
 // Navigation and the site footer remain the responsibility of the existing layout.
 const appointmentUrl = '/contact'
-const services = [
-  {
-    "id": "general",
-    image: generalImage,
-    "name": "General Notarization",
-    "price": 45,
-    "description": "For individuals who need common documents notarized at a convenient location.",
-    "documents": [
-      "Acknowledgments",
-      "Agreements and contracts",
-      "Authorization forms",
-      "Sworn statements",
-      "And other general documents"
-    ],
-    "details": "Tell us how many documents and signers will be present so we can plan your appointment.",
-    "icon": "M7 3h10l5 5v21H7z M17 3v7h5 M11 15h7 M11 20h7 M11 25h7"
-  },
-  {
-    "id": "power-of-attorney",
-    image: powerOfAttorneyImage,
-    "name": "Powers of Attorney",
-    "price": 65,
-    "description": "Notarization for durable, medical, and limited powers of attorney.",
-    "documents": [
-      "Durable power of attorney",
-      "Medical/healthcare power of attorney",
-      "Limited power of attorney",
-      "Financial power of attorney",
-      "And related documents"
-    ],
-    "details": "Have your completed documents available and let us know about any witness requirements before your visit.",
-    "icon": "m6 25 3-8L23 3l6 6-14 14-9 2z M19 7l6 6 M9 17l6 6"
-  },
-  {
-    "id": "affidavits",
-    image: affidavitsImage,
-    "name": "Affidavits",
-    "price": 45,
-    "description": "Notarization for affidavits and sworn statements.",
-    "documents": [
-      "Affidavits of residency",
-      "Affidavits of no income",
-      "Sworn statements",
-      "Name change affidavits",
-      "And other oath-based documents"
-    ],
-    "details": "Share the type of affidavit and the number of signers when requesting your appointment.",
-    "icon": "M7 3h10l5 5v21H7z M17 3v7h5 M11 15h7 M11 20h7 M11 25h7"
-  },
-  {
-    "id": "hospital",
-    image: hospitalImage,
-    "name": "Hospital & Nursing Facility Visits",
-    "price": 85,
-    "description": "We travel to hospitals, nursing homes, rehabilitation centers, and assisted living facilities.",
-    "documents": [
-      "Medical powers of attorney",
-      "Advance directives",
-      "Hospital consent forms",
-      "Estate planning documents",
-      "And other time-sensitive documents"
-    ],
-    "details": "Please provide the facility name, visiting hours, access instructions and a contact for coordinating the visit.",
-    "icon": "M12 3h8v9h9v8h-9v9h-8v-9H3v-8h9z"
-  },
-  {
-    "id": "estate",
-    image: estateImage,
-    "name": "Estate Document Notarization",
-    "price": 75,
-    "description": "Notarization for estate and end-of-life planning documents.",
-    "documents": [
-      "Wills and trusts",
-      "Advance directives",
-      "Living wills",
-      "Beneficiary designation forms",
-      "And related estate documents"
-    ],
-    "details": "Ask your document preparer about signing and witness instructions, then share those requirements with us.",
-    "icon": "M12 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M8 29v-5a8 8 0 0 1 16 0v5z M3 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M23 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M2 24v-5q0-5 6-5 M30 24v-5q0-5-6-5"
-  },
-  {
-    "id": "vehicle",
-    image: vehicleImage,
-    "name": "Vehicle Documents",
-    "price": 45,
-    "description": "Notarization for vehicle-related documents.",
-    "documents": [
-      "Title transfers",
-      "Bill of sale",
-      "Odometer disclosure statements",
-      "Lien releases",
-      "And other DMV-related documents"
-    ],
-    "details": "Let us know the document type and issuing state so we can confirm your appointment needs.",
-    "icon": "M5 14 8 6h16l3 8 M3 14h26v11H3z M7 25v4 M25 25v4 M7 19h3 M22 19h3"
-  },
-  {
-    "id": "consent",
-    image: consentImage,
-    "name": "Consent Forms",
-    "price": 45,
-    "description": "Notarization for consent and authorization forms.",
-    "documents": [
-      "Minor travel consent forms",
-      "Medical consent for minors",
-      "School and activity consent forms",
-      "Parental authorization forms",
-      "And other consent documents"
-    ],
-    "details": "Let us know who needs to sign and any instructions supplied with the form.",
-    "icon": "M7 3h10l5 5v21H7z M17 3v7h5 M11 15h7 M11 20h7 M11 25h7"
-  },
-  {
-    "id": "business",
-    image: businessImage,
-    "name": "Business Documents",
-    "price": 45,
-    "description": "Notarization for business and corporate documents.",
-    "documents": [
-      "Operating agreements",
-      "Articles of incorporation",
-      "Business contracts",
-      "Vendor agreements",
-      "And other business paperwork"
-    ],
-    "details": "Share the number of documents, signers and your preferred office location when you contact us.",
-    "icon": "M3 10h26v19H3z M11 10V5h10v5 M3 18h26 M13 17v4h6v-4"
-  }
-]
+const images:Record<string,string>={general:generalImage,'power-of-attorney':powerOfAttorneyImage,affidavits:affidavitsImage,hospital:hospitalImage,estate:estateImage,vehicle:vehicleImage,consent:consentImage,business:businessImage}
+const {services:catalog,status:catalogStatus}=useServiceCatalog()
+const services=computed(()=>catalog.value.map(s=>({...s,image:images[s.imageKey],price:s.priceCents/100,icon:s.detailIconPath})))
 useSeoMeta({ title: 'Our Services | The Michel Notary Group', description: 'Professional mobile notary services in Vinings, Smyrna, Marietta, Cobb County and surrounding areas. Explore our services and starting prices.' })
 </script>
 <template>
@@ -163,7 +36,7 @@ useSeoMeta({ title: 'Our Services | The Michel Notary Group', description: 'Prof
 </p>
     </div>
 
-    <div class="mng-grid">
+    <p v-if="catalogStatus === 'error'" role="alert">Service pricing is temporarily unavailable. Please contact us.</p><div class="mng-grid">
       <article v-for="service in services" :id="service.id" :key="service.id" class="mng-card" :aria-labelledby="`${service.id}-title`">
         <img class="mng-card-image" :src="service.image" width="1536" height="1024" alt="" loading="lazy" decoding="async" />
         <div class="mng-card-body">

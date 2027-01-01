@@ -5,11 +5,8 @@ const { isOpen, suggestedService, close } = useContactEnquiry()
 const dialog = ref<HTMLDialogElement | null>(null)
 const legalNotice = ref<HTMLElement | null>(null)
 const selected = ref<string[]>([])
-const services = [
-  'General Notarization', 'Powers of Attorney', 'Affidavits',
-  'Hospital & Nursing Facility Visits', 'Estate Document Notarization',
-  'Vehicle Documents', 'Consent Forms', 'Business Documents', 'Not sure / Other',
-]
+const {services:catalog}=useServiceCatalog()
+const services=computed(()=>[...catalog.value.map(s=>s.name),'Not sure / Other'])
 const form = reactive({ name: '', email: '', phone: '', contactMethod: 'email', city: '', preferredDate: '', message: '', website: '' })
 const legalSelected = computed(() => selected.value.includes('Legal advice'))
 const sending = ref(false)
@@ -61,7 +58,7 @@ async function syncDialog() {
   }
   await nextTick()
   if (!isOpen.value || !dialog.value || dialog.value.open) return
-  if (services.includes(suggestedService.value) && !selected.value.includes(suggestedService.value)) {
+  if (services.value.includes(suggestedService.value) && !selected.value.includes(suggestedService.value)) {
     selected.value.push(suggestedService.value)
   }
   previousOverflow = document.body.style.overflow

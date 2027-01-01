@@ -3,16 +3,8 @@
 // Change this destination if you use a dedicated booking page or scheduling provider.
 const appointmentUrl = '/contact'
 const { open: openContact } = useContactEnquiry()
-const services = [
-  { name: 'General Notarization', price: 45, description: 'Convenient mobile notarization for your everyday documents.', icon: 'document' },
-  { name: 'Powers of Attorney', price: 65, description: 'Mobile appointments for your power of attorney documents.', icon: 'pen' },
-  { name: 'Affidavits', price: 45, description: 'Notarization for affidavits and sworn statements.', icon: 'document' },
-  { name: 'Hospital & Nursing Facility Visits', price: 85, description: 'Notary appointments at hospitals and nursing facilities.', icon: 'medical' },
-  { name: 'Estate Document Notarization', price: 75, description: 'Convenient notarization for your estate documents.', icon: 'pen' },
-  { name: 'Vehicle Documents', price: 45, description: 'Mobile notarization for your vehicle paperwork.', icon: 'vehicle' },
-  { name: 'Consent Forms', price: 45, description: 'Notarization for consent and authorization forms.', icon: 'document' },
-  { name: 'Business Documents', price: 45, description: 'Professional notarization for your business paperwork.', icon: 'business' },
-]
+const {services: catalog,status: catalogStatus}=useServiceCatalog()
+const services=computed(()=>catalog.value.filter(s=>s.featured).map(s=>({...s,price:s.priceCents/100,description:s.homeDescription,icon:s.homeIcon})))
 
 const icons: Record<string, string> = {
   document: 'M7 3h10l4 4v22H7z M17 3v6h6 M11 14h8 M11 19h8 M11 24h5',
@@ -24,7 +16,7 @@ const icons: Record<string, string> = {
 
 useSeoMeta({
   title: 'Mobile Notary Services | The Michel Notary Group',
-  description: 'Notary services that come to you. Serving Vinings, Smyrna, Marietta, Cobb County & surrounding areas. Mobile appointments starting at $45.',
+  description: 'Notary services that come to you. Serving Vinings, Smyrna, Marietta, Cobb County & surrounding areas.',
 })
 </script>
 
@@ -56,8 +48,8 @@ useSeoMeta({
           <p class="service-values">Professional · Convenient · We Come to You</p>
           <p class="service-area">Serving Vinings, Smyrna, Marietta, Cobb County &amp; Surrounding Areas</p>
         </div>
-        <ul class="services-grid">
-          <li v-for="service in services" :key="service.name" class="service-card">
+        <p v-if="catalogStatus === 'error'" role="alert">Service pricing is temporarily unavailable. Please contact us.</p><ul class="services-grid">
+          <li v-for="service in services" :key="service.id" class="service-card">
             <div class="service-icon" aria-hidden="true">
               <svg viewBox="0 0 32 32"><path :d="icons[service.icon]" /></svg>
             </div>
